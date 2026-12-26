@@ -1,271 +1,32 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <style>
-    body {
-      width: 400px;
-      height: 500px;
-      padding: 15px;
-      font-family: Arial, sans-serif;
-      font-size: 14px;
-      margin: 0;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 20px;
-      font-weight: bold;
-      color: #333;
-      font-size: 16px;
-    }
-
-    .description {
-      font-size: 12px;
-      color: #666;
-      margin-bottom: 15px;
-      line-height: 1.4;
-    }
-
-    .input-section {
-      margin-bottom: 15px;
-    }
-
-    .input-section label {
-      display: block;
-      margin-bottom: 5px;
-      font-weight: bold;
-      font-size: 12px;
-    }
-
-    .domain-input {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      font-size: 12px;
-      box-sizing: border-box;
-    }
-
-    .add-button {
-      width: 100%;
-      padding: 8px;
-      background-color: #4CAF50;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      margin-top: 5px;
-      font-size: 12px;
-    }
-
-    .add-button:hover {
-      background-color: #45a049;
-    }
-
-    .domain-list {
-      max-height: 200px;
-      overflow-y: auto;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      padding: 5px;
-      margin: 15px 0;
-    }
-
-    .domain-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 8px;
-      margin: 2px 0;
-      background-color: #f9f9f9;
-      border-radius: 3px;
-      font-size: 11px;
-    }
-
-    .domain-text {
-      flex: 1;
-      margin-right: 10px;
-      word-break: break-all;
-    }
-
-    .remove-button {
-      background-color: #ff4444;
-      color: white;
-      border: none;
-      border-radius: 2px;
-      padding: 2px 6px;
-      cursor: pointer;
-      font-size: 10px;
-    }
-
-    .remove-button:hover {
-      background-color: #cc3333;
-    }
-
-    .empty-message {
-      text-align: center;
-      color: #888;
-      font-style: italic;
-      padding: 20px;
-      font-size: 12px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 15px;
-    }
-
-    .action-button {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 12px;
-    }
-
-    .save-button {
-      background-color: #2196F3;
-      color: white;
-    }
-
-    .save-button:hover {
-      background-color: #1976D2;
-    }
-
-    .cancel-button {
-      background-color: #f0f0f0;
-      color: #333;
-    }
-
-    .cancel-button:hover {
-      background-color: #e0e0e0;
-    }
-
-    .import-export-section {
-      display: flex;
-      gap: 10px;
-      margin: 15px 0 10px 0;
-      justify-content: center;
-    }
-    
-    .import-button, .export-button {
-      padding: 8px 12px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      background: #f5f5f5;
-      cursor: pointer;
-      font-size: 12px;
-      transition: background-color 0.2s;
-      color: #333;
-    }
-    
-    .import-button:hover {
-      background-color: #e8f4f8;
-      border-color: #4a9eff;
-    }
-    
-    .export-button:hover {
-      background-color: #f0f8e8;
-      border-color: #4caf50;
-    }
-    
-    .import-button:active, .export-button:active {
-      transform: translateY(1px);
-    }
-
-    .examples {
-      font-size: 11px;
-      color: #888;
-      margin-top: 10px;
-    }
-
-    .examples strong {
-      color: #666;
-    }
-    
-    .info {
-      background-color: #f8f9fa;
-      border-left: 4px solid #2196F3;
-      padding: 10px;
-      margin: 10px 0;
-      font-size: 11px;
-      line-height: 1.4;
-    }
-    
-    footer {
-      margin-top: 15px;
-      padding-top: 10px;
-      border-top: 1px solid #eee;
-    }
-    
-    .copyright {
-      font-size: 9px;
-      color: #999;
-      text-align: center;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain list - Cache Killer</title>
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="domain-config.js"></script>
 </head>
-
 <body>
-  <div class="header">Configure Domain List</div>
-
-  <div class="description">
-    Add domains or IP addresses to include or exclude from cache killing. <strong>Exact domain names and IP addresses are recommended</strong> for full feature support. Wildcards (*) work but may limit some optional cache clearing features.
-  </div>
-
-  <div class="input-section">
-    <label for="domainInput">Add Domain:</label>
-    <input type="text" id="domainInput" class="domain-input" placeholder="e.g., example.com, 192.168.1.100, localhost">
-    <button class="add-button" id="addButton">Add Domain</button>
-  </div>
-
-  <div class="examples">
-    <strong>Examples:</strong><br>
-    • example.com - Exact domain match ✅ <em>Recommended</em><br>
-    • localhost - Local development (matches all ports: localhost:3000, localhost:8080, etc.) ✅<br>
-    • 192.168.1.100 - IPv4 address ✅<br>
-    • google.com - Exact match for google.com ✅<br>
-    • *.wikipedia.org - All Wikipedia subdomains ⚠️ <em>Limited cache clearing</em><br>
-    • *.google.com - All Google subdomains ⚠️ <em>Limited cache clearing</em><br>
-    <br>
-    <strong>⚠️ Wildcard Limitations:</strong> Wildcard patterns (*.domain.com) work fine for header modification but limit optional cache clearing functionality. If you enable periodic cache clearing, wildcards may cause it to affect ALL websites or be skipped entirely. Use exact domains when possible for better control over cache clearing features.
-    <br><br>
-    <strong>Note:</strong> Only domain names and IP addresses are matched. Ports are ignored, so "localhost" will match localhost:3000, localhost:8080, etc.
-  </div>
-  
-  <div class="info">
-    <strong>💡 Best Practice:</strong> Use exact domain names for full feature support. Wildcards work fine for basic cache prevention but may limit optional cache clearing features.
-    <br><br>
-    <strong>Cache Clearing Methods:</strong> The extension primarily uses HTTP headers to prevent caching. 
-    For additional cache clearing, enable "Periodic cache clearing" in the main popup.
-  </div>
-
-  <div class="domain-list" id="domainList">
-    <div class="empty-message">No domains configured</div>
-  </div>
-
-  <div class="import-export-section">
-    <button class="import-button" id="importButton">Import from File</button>
-    <button class="export-button" id="exportButton">Export to File</button>
-    <input type="file" id="importFileInput" accept=".txt" style="display: none;">
-  </div>
-
-  <div class="actions">
-    <button class="action-button cancel-button" id="cancelButton">Cancel</button>
-    <button class="action-button save-button" id="saveButton">Save</button>
-  </div>
-
-  <div style="font-size: 10px; color: #888; text-align: center; margin-top: 8px; font-style: italic;">
-    Note: Changes will be reflected after reloading affected pages
-  </div>
-
-  <script src="domain-config.js"></script>
+  <main>
+    <header class="row"><h1>Domain list</h1><small id="count"></small></header>
+    <p>Use a hostname or IP without a port. <code>*.example.com</code> matches subdomains but not <code>example.com</code>.</p>
+    <form class="row">
+      <input id="domainInput" type="text" aria-label="Domain or IP address" placeholder="example.com" spellcheck="false" autocomplete="off" required autofocus>
+      <button>Add domain</button>
+    </form>
+    <div id="error" role="alert"></div>
+    <ul id="domainList" aria-label="Configured domains"></ul>
+    <div class="row">
+      <button id="importButton">Import from file</button>
+      <input type="file" id="importFileInput" accept=".txt" hidden>
+      <button id="exportButton">Export to file</button>
+    </div>
+    <footer class="row"><small id="draft" role="status"></small><button id="cancelButton">Cancel</button><button id="saveButton" class="ts-button">Save</button></footer>
+  </main>
+  <dialog aria-labelledby="summary">
+    <p id="summary"></p>
+    <form method="dialog" class="row"><button value="cancel">Cancel</button><button value="replace">Replace</button><button class="ts-button" value="merge">Merge</button></form>
+  </dialog>
 </body>
-<footer>
-  <div class="copyright">© 2025 @thejjw • <span id="version"></span></div>
-</footer>
 </html>

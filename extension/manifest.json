@@ -1,19 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Cache Killer",
-  "version": "1.2.1",
-  "description": "Disable browser cache to always load fresh content from the server",
+  "version": "1.3.0",
+  "minimum_chrome_version": "120",
+  "description": "Request fresh content on all sites or selected domains, with optional HTTP cache clearing.",
   "permissions": [
     "browsingData",
     "storage",
     "declarativeNetRequest",
-    "tabs"
+    "alarms"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "http://*/*",
+    "https://*/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "action": {
     "default_popup": "popup.html",
@@ -23,11 +26,5 @@
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["domain-config.html"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  }
 }
