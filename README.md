@@ -1,216 +1,50 @@
-# Cache Killer Extension
+# Cache Killer
 
-A Chrome extension that disables browser cache to ensure pages always load fresh content from the server instead of using cached versions.
+Request fresh content for all sites or just the domains you choose. Cache Killer runs locally in Chrome 120 or newer. It starts off and keeps your settings when updated.
 
-## Features
+[Chrome Web Store](https://chromewebstore.google.com/detail/jhpfoicanffigcjoogcgihhjikmcpopf) (the published version may differ). To run this checkout, open **chrome://extensions**, enable **Developer mode**, click **Load unpacked** and select the **extension** folder. Reload the extension after editing its files.
 
-- **Toggle On/Off**: Easy toggle functionality via extension popup (icon click)
-- **Multiple Operation Modes**:
-  - **All Sites**: Disables cache on all websites (default)
-  - **Include List**: Only disables cache on specified domains
-  - **Exclude List**: Disables cache on all sites except specified domains
-- **Domain Pattern Configuration**: Add specific domains or wildcard patterns for targeted cache control
-- **Import/Export Domains**: Import domain lists from text files or export current configuration (access from domain list configuration page)
-- **Advanced Options**: Collapsible section with optional features
-- **Visual Indicators**: Icon changes color and shows badge when enabled
-- **Badge Mode Indicator**: Badge shows "ON(A)", "ON(I)", or "ON(E)" for All, Include, or Exclude mode
-- **Current Page Status in Popup**: Popup displays if cache killer is active on the current tab, and why/why not
-- **Automatic Cache Prevention**: Uses multiple methods to prevent caching:
-  - **Primary Method**: Modifies HTTP request headers to add no-cache directives (always reliable)
-  - **Optional**: Force cache clearing features (advanced option, configurable time ranges, wildcard handling)
-- **Domain-Specific Cache Clearing**: Smart cache clearing that targets specific domains when possible
+## Choose where to bypass cache
 
-## How It Works
+Open the toolbar popup. You can edit the list and choose a mode before turning on **Bypass cache**. Reload affected pages after changing settings.
 
-The extension uses two main approaches to disable caching:
+| Mode | Badge | Requests affected |
+| --- | --- | --- |
+| All sites | ON(A) | All supported sites |
+| Only listed domains | ON(I) | Matching hosts only; an empty list matches nothing |
+| All except listed domains | ON(E) | Everything except matching hosts |
 
-1. **Header Modification** (Primary method): Intercepts HTTP requests and adds cache-control headers:
-   - `Cache-Control: no-cache, no-store, must-revalidate`
-   - `Pragma: no-cache`
-   - `Expires: 0`
+The popup describes the current page's host. Each request is checked separately: a script served by a different domain follows that domain's rules. Chrome restricts extensions on certain pages. An **!** badge means settings could not be applied; open the popup for details.
 
-2. **Force Cache Clearing** (Optional): When enabled in advanced settings:
-   - **Domain-specific clearing**: Uses Chrome's origins API to clear cache for specific domains
-   - **Wildcard handling**: Smart handling of wildcard patterns with user-configurable fallback
-   - **Configurable time ranges**: Expert settings allow customization of periodic (1-60 minutes) and manual (1-168 hours) cache clearing time ranges
-   - **Fallback behavior**: For wildcard patterns, can either skip clearing or clear all cache (user choice)
+Cache Killer sets Cache-Control, Pragma and Expires and removes If-Modified-Since and If-None-Match on matching HTTP(S) GET and HEAD requests. It does not change write requests. Request headers cannot guarantee a network fetch, especially when a site's service worker supplies an offline response.
 
-## Installation
+## Edit the domain list
 
-### Method 1: Load as Unpacked Extension (Development)
+Select **Edit domain list**, enter a hostname or IP address, press Enter, then **Save**. The same list is used for both modes. The limit is 999 unique entries.
 
-1. Open Chrome and navigate to `chrome://extensions/`
-2. Enable "Developer mode" in the top right corner
-3. Click "Load unpacked"
-4. Select the folder containing this extension
-5. The extension should now appear in your extensions list
+- `example.com` matches that exact host on any port, not its subdomains.
+- `*.example.com` matches subdomains at any depth, not the root. Add both entries to cover both.
+- `localhost`, `127.0.0.1` and `[::1]` work for development. Omit schemes, ports and paths.
 
-### Method 2: Pack and Install
+**Import from file** reads a plain text list with one entry per line. Blank lines and lines starting with # are ignored. Review the counts and **Merge**, **Replace** or **Cancel**. Changes are drafts until saved. **Export to file** downloads the current draft as cache-killer-domains.txt.
 
-1. In Chrome extensions page (`chrome://extensions/`), click "Pack extension"
-2. Select the extension folder as the root directory
-3. Click "Pack Extension" to create a `.crx` file
-4. Install the `.crx` file by dragging it to the extensions page
+## Optional HTTP cache clearing
 
-**Alternatively, install from the [Chrome Web Store](https://chromewebstore.google.com/detail/jhpfoicanffigcjoogcgihhjikmcpopf)**  
-_(Note: The Chrome Web Store version may not always have the latest updates.)_
+Under **Advanced cache options**, clear manually (even when bypass is off) or schedule clearing every minute while enabled. Chrome may delay alarms, especially during sleep. The two time ranges control how far back to clear, not the frequency: 1-60 minutes for periodic clearing (default 5), 1-168 hours for manual clearing (default 24).
 
-## Usage
+- **All sites** or an empty exclusion list: clears all sites within the time range.
+- **Include list**: clears only standard HTTP and HTTPS origins. Nonstandard ports such as localhost:3000 are not cleared. An empty list skips clearing.
+- **Wildcard includes**: skips the entire clear unless you explicitly enable clearing **all sites** for wildcard includes.
+- **Nonempty exclusion list**: skips clearing because Chrome's origin filters cannot protect every port of an excluded host. Header rules still work.
 
-1. **Click the extension icon** in the toolbar to toggle on/off
-2. **Use the popup interface**: 
-   - Toggle the main switch to enable/disable cache killing
-   - Select operation mode:
-     - **All Sites**: Works on every website
-     - **Include List**: Only works on domains you specify
-     - **Exclude List**: Works on all sites except domains you specify
-   - Click "Configure Domain List" to add/remove domains and patterns
-   - **Advanced Cache Options** (click to expand): 
-     - Enable "Periodic cache clearing" for automatic force cache clearing
-     - Enable "Clear all cache for wildcards" to change wildcard behavior
-     - Manual "Clear Cache Now" button
-     - **Expert Settings** (double-click to access): Configure cache clearing time ranges and reset all settings
-   - All user preferences are stored locally and persist across browser sessions
-3. **Domain Configuration**:
-   - Add specific domains: `example.com`, `localhost`
-   - Use wildcards for subdomains: `*.google.com`, `*.wikipedia.org`
-   - Local development: `localhost`, `*.local`
-   - **Import/Export**: Import domain lists from text files or export current configuration
-   - **Validation**: All domains are validated against RFC 1035 standards during import/manual entry
-4. **Visual feedback**: 
-   - When enabled: Icon turns red with mode badge ("ON(A)", "ON(I)", or "ON(E)")
-   - When disabled: Icon is gray with no badge
-   - Domain count shown in popup
-   - The popup will tell you if the extension is affecting the current page
-
-## Import/Export Domains
-
-The domain configuration supports importing and exporting domain lists:
-
-### Export
-- Click "Export to File" in the domain configuration window
-- Downloads a `cache-killer-domains.txt` file with one domain per line
-- Simple text format for easy editing and backup
-
-### Import
-- Click "Import from File" to select a text file
-- Supports one domain per line format
-- Lines starting with `#` are treated as comments and ignored
-- Choose to either **replace** existing domains or **merge** with current list
-- Invalid domains are automatically filtered out with RFC-based validation
-- Shows summary of imported vs. rejected entries
-
-### Example Import File Format
-```
-# Development domains
-localhost
-127.0.0.1
-192.168.1.100
-dev.local
-
-# Production sites
-example.com
-*.example.com
-google.com
-
-# Social media
-*.facebook.com
-*.twitter.com
-```
-
-## Permissions Required
-
-- `browsingData`: To clear browser cache
-- `storage`: To save extension settings (enabled state, mode, domain list)
-- `declarativeNetRequest`: To modify HTTP headers
-- `tabs`: To create domain configuration window
-- `<all_urls>`: To work on all websites
-
-## Files Structure
-
-```
-├── README.md            # This file
-extension/
-├── manifest.json          # Extension manifest (Chrome Extension Manifest V3)
-├── background.js          # Service worker for background operations
-├── popup.html            # Extension popup UI
-├── popup.js              # Popup functionality
-├── domain-config.html    # Domain configuration interface
-├── domain-config.js      # Domain configuration functionality
-└── icons/                # Extension icons
-    ├── icon16.png
-    ├── icon48.png
-    ├── icon128.png
-    ├── icon16-active.png
-    └── icon48-active.png
-    └── icon128-active.png
-```
-
-## Technical Details
-
-### Manifest V3 Compatibility
-
-This extension is built using Chrome Extension Manifest V3, which means:
-- Uses service worker instead of background pages
-- Uses `chrome.action` instead of `chrome.browserAction`
-- Follows modern extension security practices
-
-### Cache Prevention Methods
-
-1. **Smart Domain Filtering**: The extension now supports three modes:
-   - **All Sites Mode**: Works on every website (original behavior)
-   - **Include List Mode**: Only applies cache killing to domains matching your configured patterns
-   - **Exclude List Mode**: Applies cache killing to all sites except those matching your patterns
-
-2. **Domain Pattern Matching**: Uses wildcard patterns for flexible domain matching:
-   - `*.example.com` matches all subdomains of example.com (mail.example.com, api.example.com) but not example.com itself
-   - `example.com` matches exactly example.com
-   - `localhost` matches the localhost domain
-
-3. **Request Header Modification**: Intercepts HTTP requests and modifies headers to prevent caching (domain-specific, always works)
-4. **Smart Cache Clearing**: When enabled, uses Chrome's browsingData API with origins parameter for domain-specific cache data clearing
-5. **Configurable Time Ranges**: Expert settings allow customization of cache clearing time ranges:
-   - Periodic clearing: 1-60 minutes (default: 5 minutes)
-   - Manual clearing: 1-168 hours (default: 24 hours)
-6. **Wildcard Handling**: Intelligent handling of wildcard patterns with user-configurable fallback behavior
-7. **RFC-Based Domain Validation**: All domain entries validated against RFC 1035 standards
-8. **Badge and Popup Status Logic**:
-   - The badge text updates to reflect the current mode (All, Include, Exclude)
-   - The popup queries the background script to determine if the current page is affected and displays a status message
-
-## Troubleshooting
-
-- **Extension doesn't work**: Make sure you've granted all required permissions
-- **Still seeing cached content**: 
-  - Try disabling and re-enabling the extension, then refresh the page
-  - Check if the current page matches your domain configuration (Include/Exclude mode)
-  - Use "Clear Cache Now" button in advanced options for immediate cache clearing
-- **Wildcard patterns not working as expected**: 
-  - Check the domain configuration page for wildcard usage examples
-  - Enable "Clear all cache for wildcards" if you need aggressive cache clearing for wildcard patterns
-- **Import not working**: 
-  - Ensure text file uses one domain per line format
-  - Check that domains follow valid format (no invalid characters, proper structure)
-  - Lines starting with `#` are treated as comments
-- **Performance issues**: Reduce periodic cache clearing frequency in expert settings or disable it entirely
+Clearing does not delete cookies, history or site-managed Cache Storage. **Reset settings** removes the domain list and restores defaults after confirmation.
 
 ## Development
 
-To modify or extend this extension:
+No build or runtime dependencies. Run `node --test tests/policy.test.mjs` with Node.js 22.12 or newer. For a browser check, load unpacked in a disposable profile, inspect request headers in DevTools, then switch modes and verify that excluded hosts and an empty include list are untouched.
 
-1. Edit the relevant files (`background.js`, `popup.js`, etc.)
-2. Go to `chrome://extensions/`
-3. Click the refresh icon on the extension card to reload it
-4. Test your changes
+[Permissions](miscellaneous/PERMISSIONS.md) · [Privacy](PRIVACY) · [License](LICENSE)
 
-## License
-See [LICENSE](LICENSE).
+Modified version of Cache Killer by [Jaewoo Jeon](https://github.com/thejjw). Portions Copyright (c) 2025 Jaewoo Jeon (@thejjw).
 
----
-
-## Author
-- Jaewoo Jeon [@thejjw](https://github.com/thejjw)
-
-If you find this extension helpful, consider supporting its development via GitHub Sponsors (one-time or monthly), or Buy Me a Coffee:
-
-[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/default-yellow.png)](https://www.buymeacoffee.com/thejjw)
+[GitHub Sponsors](https://github.com/sponsors/thejjw) · [Buy Me a Coffee](https://www.buymeacoffee.com/thejjw)
