@@ -33,7 +33,7 @@ export function normalizeDomain(input) {
 }
 
 // Match the authority only, never text in a path, query or lookalike hostname.
-function hostFilter(pattern) {
+export function hostFilter(pattern) {
   const wildcard = pattern.startsWith('*.');
   const host = wildcard ? pattern.slice(2) : pattern;
   const literal = host.replace(/[.\[\]]/g, '\\$&');

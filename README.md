@@ -20,7 +20,7 @@ Cache Killer sets Cache-Control, Pragma and Expires and removes If-Modified-Sinc
 
 ## Edit the domain list
 
-Select **Edit domain list**, enter a hostname or IP address, press Enter, then **Save**. The same list is used for both modes. The limit is 999 unique entries.
+Select **Edit domain list**, enter a hostname or IP address, press Enter, then **Save**. The same list is used for both modes. The limit is 999 unique entries. Chrome can reject very long hostnames; Save identifies the offending entry and preserves your draft.
 
 - `example.com` matches that exact host on any port, not its subdomains.
 - `*.example.com` matches subdomains at any depth, not the root. Add both entries to cover both.
@@ -45,6 +45,6 @@ No build or runtime dependencies. Run `node --test tests/policy.test.mjs` with N
 
 [Permissions](miscellaneous/PERMISSIONS.md) · [Privacy](PRIVACY) · [License](LICENSE)
 
-Modified version of Cache Killer by [Jaewoo Jeon](https://github.com/thejjw). Portions Copyright (c) 2025 Jaewoo Jeon (@thejjw).
+Author: [Jaewoo Jeon](https://github.com/thejjw). Portions Copyright (c) 2025 Jaewoo Jeon (@thejjw).
 
 [GitHub Sponsors](https://github.com/sponsors/thejjw) · [Buy Me a Coffee](https://www.buymeacoffee.com/thejjw)

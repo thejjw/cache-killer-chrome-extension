@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: zlib-acknowledgement
 // Copyright (c) 2025 @thejjw
 
-import { domainLimit, normalizeDomain } from './policy.js';
+import { domainLimit, hostFilter, normalizeDomain } from './policy.js';
 
 const get = id => document.getElementById(id);
 const input = get('domainInput');
@@ -24,7 +24,11 @@ function render() {
   get('exportButton').disabled = !domains.size;
   get('draft').textContent = JSON.stringify([...domains]) === JSON.stringify(saved) ? '' : 'Unsaved changes';
   list.replaceChildren();
-  if (!domains.size) list.textContent = 'No domains yet';
+  if (!domains.size) {
+    const empty = document.createElement('li');
+    empty.textContent = 'No domains yet';
+    list.append(empty);
+  }
   for (const domain of domains) {
     const item = document.createElement('li');
     item.className = 'row';
@@ -44,6 +48,16 @@ function render() {
 }
 render();
 
+// A syntactically valid hostname may exceed Chrome's compiled RE2 rule limit.
+// Check the draft before saving so a single entry cannot disable the whole list.
+async function checkFilters(entries) {
+  const checks = await Promise.all(entries.map(domain =>
+    chrome.declarativeNetRequest.isRegexSupported({ regex: hostFilter(domain) })
+  ));
+  const index = checks.findIndex(check => !check.isSupported);
+  if (index >= 0) throw new Error('Chrome cannot apply this domain rule: ' + entries[index]);
+}
+
 document.querySelector('main form').onsubmit = event => {
   event.preventDefault();
   const value = normalizeDomain(input.value);
@@ -61,12 +75,15 @@ document.querySelector('main form').onsubmit = event => {
 
 get('cancelButton').onclick = () => window.close();
 save.onclick = async () => {
+  const entries = [...domains];
   save.disabled = true;
   try {
+    await checkFilters(entries);
     if (JSON.stringify(await load()) !== JSON.stringify(saved)) {
       throw new Error('List changed elsewhere. Export this draft before reopening the editor.');
     }
-    await chrome.storage.local.set({ cacheKillerDomains: [...domains] });
+    if (JSON.stringify(entries) !== JSON.stringify([...domains])) return;
+    await chrome.storage.local.set({ cacheKillerDomains: entries });
     window.close();
   } catch (failure) {
     error.textContent = failure.message;

@@ -8,13 +8,16 @@ const rules = chrome.declarativeNetRequest;
 let pending = Promise.resolve();
 
 // Always read persisted state, including on the first event after worker suspension.
-async function settings() {
+async function settings(forClear = false) {
   const state = await chrome.storage.local.get(defaults);
-  if (state.cacheKillerMode !== 'all') {
-    const domains = new Set(state.cacheKillerDomains.map(normalizeDomain));
-    if (domains.has(null) || domains.size > domainLimit) {
-      throw new Error(`Review the domain list: use at most ${domainLimit} valid entries.`);
+  if (state.cacheKillerMode !== 'all' && (state.cacheKillerEnabled || forClear)) {
+    const domains = new Set();
+    for (const entry of state.cacheKillerDomains) {
+      const domain = normalizeDomain(entry);
+      if (!domain) throw new Error(`Remove invalid domain: ${entry}`);
+      domains.add(domain);
     }
+    if (domains.size > domainLimit) throw new Error(`Use at most ${domainLimit} domains.`);
     state.cacheKillerDomains = [...domains];
   }
   return state;
@@ -72,7 +75,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 async function clearCache(periodic) {
   await pending;
-  const state = await settings();
+  const state = await settings(true);
   if (periodic && !(state.cacheKillerEnabled && state.periodicCacheClearing)) return;
   const { policyError } = await chrome.storage.session.get('policyError');
   if (policyError) throw new Error(policyError);

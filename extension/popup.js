@@ -39,7 +39,8 @@ async function render() {
   get('pageStatus').textContent = status;
   get('error').textContent = policyError || '';
   const scope = clearScope(state);
-  get('scope').textContent = scope.skip ? 'Clearing unavailable for this selection.' : (scope.origins
+  clear.disabled = Boolean(scope.skip || policyError);
+  get('scope').textContent = scope.skip || (scope.origins
     ? 'Clears listed sites on standard HTTP and HTTPS ports only.'
     : 'Clears HTTP cache for all sites.');
 }
