@@ -48,6 +48,13 @@ function render() {
 }
 render();
 
+const host = normalizeDomain(new URLSearchParams(location.search).get('host') || '');
+if (host && !domains.has(host) && !input.value) {
+  input.value = host;
+  input.focus();
+  input.select();
+}
+
 // A syntactically valid hostname may exceed Chrome's compiled RE2 rule limit.
 // Check the draft before saving so a single entry cannot disable the whole list.
 async function checkFilters(entries) {

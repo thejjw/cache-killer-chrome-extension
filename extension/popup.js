@@ -72,9 +72,12 @@ document.addEventListener('change', async ({ target }) => {
   }
 });
 
-get('configureUrls').onclick = () => chrome.windows.create({
-  url: chrome.runtime.getURL('domain-config.html'), type: 'popup', width: 490, height: 590
-}).catch(showError);
+get('configureUrls').onclick = () => {
+  const url = new URL(chrome.runtime.getURL('domain-config.html'));
+  const host = get('currentDomain').textContent;
+  if (host) url.searchParams.set('host', host);
+  chrome.windows.create({ url: url.href, type: 'popup', width: 490, height: 590 }).catch(showError);
+};
 
 clear.onclick = async () => {
   clear.disabled = true;

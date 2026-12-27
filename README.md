@@ -20,7 +20,9 @@ Cache Killer sets Cache-Control, Pragma and Expires and removes If-Modified-Sinc
 
 ## Edit the domain list
 
-Select **Edit domain list**, enter a hostname or IP address, press Enter, then **Save**. The same list is used for both modes. The limit is 999 unique entries. Chrome can reject very long hostnames; Save identifies the offending entry and preserves your draft.
+Select **Edit domain list**. If the current website's hostname isn't already listed, it's filled in and selected. Press Enter to add it, or type another hostname or IP address and press Enter. Select **Save** to apply your changes.
+
+The same list is used for both modes. The limit is 999 unique entries. Chrome can reject very long hostnames; Save identifies the offending entry and preserves your draft.
 
 - `example.com` matches that exact host on any port, not its subdomains.
 - `*.example.com` matches subdomains at any depth, not the root. Add both entries to cover both.
