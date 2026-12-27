@@ -2,6 +2,7 @@
 // Copyright (c) 2025 @thejjw
 
 import { buildRules, clearScope, defaults, domainLimit, normalizeDomain } from './policy.js';
+import { syncSettings } from './sync.js';
 
 const alarmName = 'clear-cache';
 const rules = chrome.declarativeNetRequest;
@@ -67,10 +68,19 @@ function refresh() {
   });
 }
 
-chrome.runtime.onInstalled.addListener(refresh);
-chrome.runtime.onStartup.addListener(refresh);
+function start() {
+  refresh();
+  syncSettings();
+}
+
+chrome.runtime.onInstalled.addListener(start);
+chrome.runtime.onStartup.addListener(start);
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && Object.keys(changes).some(key => key in defaults)) refresh();
+  if (area === 'sync') syncSettings();
+  if (area === 'local' && Object.keys(changes).some(key => key in defaults)) {
+    refresh();
+    if (!changes.syncBase) syncSettings();
+  }
 });
 
 async function clearCache(periodic) {
@@ -93,6 +103,10 @@ chrome.alarms.onAlarm.addListener(alarm => {
 });
 
 chrome.runtime.onMessage.addListener(({ action }, sender, respond) => {
+  if (['enable', 'off', 'local', 'remote'].includes(action)) {
+    syncSettings(action).then(() => respond({}), error => respond({ error: error.message }));
+    return true;
+  }
   if (action !== 'clearCacheNow') return;
   clearCache(false).then(respond, error => respond({ error: error.message }));
   return true;

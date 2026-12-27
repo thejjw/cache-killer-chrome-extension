@@ -72,7 +72,9 @@ label:has(input[type=number]) { margin: 6px 0; }
 details, footer { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
 #scope { margin: 8px 0; }
 summary { line-height: 28px; }
-#error { color: var(--accent); }
+#error, #syncError, #syncStatus.warning { color: var(--accent); }
+#syncStatus { float: right; }
+#syncChoice { margin-top: 8px; }
 #error:not(:empty), #result:not(:empty) { margin-top: 10px; }
 ul { min-height: 108px; max-height: 40vh; overflow: auto; }
 li + li { margin-top: 6px; }

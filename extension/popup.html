@@ -34,11 +34,24 @@
     <p id="scope"></p>
     <div class="row"><button id="manualCacheClear" class="ts-button">Clear cache now</button><button id="resetAllSettings">Reset settings</button></div>
   </details>
+  <details id="syncPanel">
+    <summary>Sync settings <small id="syncStatus"></small></summary>
+    <p>Share all settings, including domains and automatic cache clearing, through Chrome Sync. Turn this on separately on each device.</p>
+    <p id="syncError" role="alert"></p>
+    <div class="row">
+      <button id="enableSync" data-sync="enable">Turn on sync</button>
+      <button id="stopSync" data-sync="off" hidden>Turn off sync</button>
+    </div>
+    <div id="syncChoice" hidden>
+      <button data-sync="local">Use this device</button>
+      <button data-sync="remote">Use synced copy</button>
+    </div>
+  </details>
   <div role="alert" id="error"></div>
   <div role="status" id="result"></div>
   </main>
   <dialog aria-labelledby="question">
-    <p id="question">Reset settings and delete the domain list?</p>
+    <p id="question">Reset settings and delete the domain list<span id="resetScope"></span>?</p>
     <form method="dialog" class="row">
       <button value="cancel" autofocus>Cancel</button>
       <button value="reset" class="ts-button">Reset all</button>

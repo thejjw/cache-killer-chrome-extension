@@ -1,1 +1,3 @@
-This extension does not collect, transmit, or store any of your personal browsing data.
+Cache Killer stores settings and your configured domain list locally by default. It reads the current website's hostname to show its status and suggest an entry in the editor. It does not record browsing history or send data to the developer.
+
+If you turn on Sync settings, Chrome Sync stores your preferences and configured domains, which may include private hostnames or IP addresses, in your Chrome profile and can sync them through your Google account. Turning off sync on a device stops sharing changes from that installation; it does not delete the existing synced copy.

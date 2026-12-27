@@ -9,7 +9,8 @@ get('version').textContent = 'v' + chrome.runtime.getManifest().version;
 
 async function render() {
   const [state, { policyError }, [tab]] = await Promise.all([
-    chrome.storage.local.get(defaults), chrome.storage.session.get('policyError'),
+    chrome.storage.local.get({ ...defaults, syncBase: '', syncError: '', syncConflict: false }),
+    chrome.storage.session.get('policyError'),
     chrome.tabs.query({ active: true, currentWindow: true })
   ]);
   for (const key of Object.keys(defaults)) {
@@ -18,6 +19,16 @@ async function render() {
     if (control.type === 'checkbox') control.checked = state[key];
     else if (control !== document.activeElement) control.value = state[key];
   }
+  const syncing = Boolean(state.syncBase);
+  get('syncStatus').textContent = state.syncError ? 'Needs attention' : syncing ? 'On' : 'Off';
+  get('syncStatus').classList.toggle('warning', Boolean(state.syncError));
+  get('syncError').textContent = state.syncError;
+  get('syncChoice').hidden = !state.syncConflict;
+  get('enableSync').hidden = state.syncConflict || (syncing && !state.syncError);
+  get('enableSync').textContent = state.syncError ? 'Retry sync' : 'Turn on sync';
+  get('stopSync').hidden = !syncing && !state.syncError;
+  get('stopSync').textContent = syncing ? 'Turn off sync' : 'Cancel';
+  get('resetScope').textContent = syncing ? ' on all synced devices' : '';
   const { cacheKillerEnabled: enabled, cacheKillerMode: mode, cacheKillerDomains: domains } = state;
   document.querySelector('input[value="' + mode + '"]').checked = true;
   get('icon').src = enabled && !policyError ? 'icons/icon48-active.png' : 'icons/icon48.png';
@@ -64,7 +75,7 @@ document.addEventListener('change', async ({ target }) => {
       }
       value = target.valueAsNumber;
     }
-    await chrome.storage.local.set({ [key]: value });
+    await navigator.locks.request('settings', () => chrome.storage.local.set({ [key]: value }));
     get('error').textContent = '';
   } catch (error) {
     await render();
@@ -92,6 +103,22 @@ clear.onclick = async () => {
   }
 };
 
+get('syncPanel').onclick = async ({ target }) => {
+  const action = target.dataset.sync;
+  if (!action) return;
+  const buttons = get('syncPanel').querySelectorAll('button');
+  for (const button of buttons) button.disabled = true;
+  try {
+    const response = await chrome.runtime.sendMessage({ action });
+    if (response.error) throw new Error(response.error);
+    await render();
+  } catch (error) {
+    showError(error);
+  } finally {
+    for (const button of buttons) button.disabled = false;
+  }
+};
+
 const dialog = document.querySelector('dialog');
 get('resetAllSettings').onclick = () => {
   dialog.returnValue = 'cancel';
@@ -100,7 +127,7 @@ get('resetAllSettings').onclick = () => {
 dialog.onclose = async () => {
   if (dialog.returnValue !== 'reset') return;
   try {
-    await chrome.storage.local.set(defaults);
+    await navigator.locks.request('settings', () => chrome.storage.local.set(defaults));
     location.reload();
   } catch (error) {
     showError(error);

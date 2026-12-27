@@ -30,6 +30,14 @@ The same list is used for both modes. The limit is 999 unique entries. Chrome ca
 
 **Import from file** reads a plain text list with one entry per line. Blank lines and lines starting with # are ignored. Review the counts and **Merge**, **Replace** or **Cancel**. Changes are drafts until saved. **Export to file** downloads the current draft as cache-killer-domains.txt.
 
+## Sync settings across devices
+
+Open **Sync settings** and select **Turn on sync** on each device. Chrome Sync must be enabled for changes to travel between browsers. Sync is off by default. It shares the domain list, bypass switch, selected mode and all advanced cache options. Enabling automatic clearing or resetting settings affects every participating device.
+
+On a new installation, turning on sync restores available settings. If existing settings differ, choose **Use this device** to replace the synced copy or **Use synced copy** to replace this device's settings. Each save shares the whole configuration, not individual edits. Detected conflicts require a choice; simultaneous offline changes can still overwrite each other when Chrome reconnects.
+
+Local settings keep working offline. If the compressed list exceeds Chrome's 100 KiB quota or sync data is incomplete, open **Sync settings** for details. Shorten oversized lists or retry after Chrome finishes syncing. **Turn off sync** keeps both the local settings and the copy in Chrome Sync.
+
 ## Optional HTTP cache clearing
 
 Under **Advanced cache options**, clear manually (even when bypass is off) or schedule clearing every minute while enabled. Chrome may delay alarms, especially during sleep. The two time ranges control how far back to clear, not the frequency: 1-60 minutes for periodic clearing (default 5), 1-168 hours for manual clearing (default 24).

@@ -86,12 +86,14 @@ save.onclick = async () => {
   save.disabled = true;
   try {
     await checkFilters(entries);
-    if (JSON.stringify(await load()) !== JSON.stringify(saved)) {
-      throw new Error('List changed elsewhere. Export this draft before reopening the editor.');
-    }
-    if (JSON.stringify(entries) !== JSON.stringify([...domains])) return;
-    await chrome.storage.local.set({ cacheKillerDomains: entries });
-    window.close();
+    await navigator.locks.request('settings', async () => {
+      if (JSON.stringify(await load()) !== JSON.stringify(saved)) {
+        throw new Error('List changed elsewhere. Export this draft before reopening the editor.');
+      }
+      if (JSON.stringify(entries) !== JSON.stringify([...domains])) return;
+      await chrome.storage.local.set({ cacheKillerDomains: entries });
+      window.close();
+    });
   } catch (failure) {
     error.textContent = failure.message;
     save.disabled = false;
